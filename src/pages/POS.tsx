@@ -1,22 +1,79 @@
-import { useState } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStore, CATEGORIES, genId, type SaleItem } from "@/lib/store";
 import { toast } from "sonner";
 
+function printReceipt(sale: { id: string; items: SaleItem[]; total: number; clientName: string; date: string; time: string }, shopInfo: { name: string; address: string; phone: string; nrc: string; nif: string }) {
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.write(`
+    <html dir="rtl"><head><title>قسيمة بيع ${sale.id}</title>
+    <style>
+      body{font-family:Arial,sans-serif;padding:20px;max-width:320px;margin:auto;font-size:13px}
+      .header{text-align:center;border-bottom:2px dashed #333;padding-bottom:10px;margin-bottom:10px}
+      .header h1{font-size:16px;margin:0 0 4px}
+      .header p{margin:2px 0;font-size:11px;color:#555}
+      .info{margin-bottom:10px;font-size:12px}
+      table{width:100%;border-collapse:collapse;margin:8px 0}
+      th,td{padding:4px 2px;text-align:right;font-size:12px}
+      th{border-bottom:1px solid #333}
+      .total-row{border-top:2px dashed #333;font-size:15px;font-weight:bold;padding-top:8px;text-align:center;margin-top:8px}
+      .footer{text-align:center;margin-top:12px;font-size:10px;color:#888;border-top:1px dashed #ccc;padding-top:8px}
+    </style></head><body>
+    <div class="header">
+      <h1>${shopInfo.name || "محل الهواتف"}</h1>
+      ${shopInfo.address ? `<p>${shopInfo.address}</p>` : ""}
+      ${shopInfo.phone ? `<p>هاتف: ${shopInfo.phone}</p>` : ""}
+      ${shopInfo.nrc ? `<p>سجل تجاري: ${shopInfo.nrc}</p>` : ""}
+      ${shopInfo.nif ? `<p>رقم جبائي: ${shopInfo.nif}</p>` : ""}
+    </div>
+    <div class="info">
+      <p>رقم القسيمة: ${sale.id}</p>
+      <p>التاريخ: ${sale.date} | ${sale.time}</p>
+      <p>الزبون: ${sale.clientName}</p>
+    </div>
+    <table>
+      <thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead>
+      <tbody>${sale.items.map(i => `<tr><td>${i.productName}</td><td>${i.quantity}</td><td>${i.price.toLocaleString()}</td><td>${(i.price * i.quantity).toLocaleString()}</td></tr>`).join("")}</tbody>
+    </table>
+    <div class="total-row">الإجمالي: ${sale.total.toLocaleString()} DZ</div>
+    <div class="footer">شكراً لتعاملكم معنا</div>
+    </body></html>
+  `);
+  w.document.close();
+  w.print();
+}
+
 export default function POS() {
-  const { products, addSale } = useStore();
+  const { products, addSale, shopInfo } = useStore();
   const [category, setCategory] = useState("Tous");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<SaleItem[]>([]);
   const [clientName, setClientName] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Auto-focus search for barcode scanner
+  useEffect(() => {
+    searchRef.current?.focus();
+  }, []);
 
   const filtered = products.filter(p => {
     const matchCat = category === "Tous" || p.category === category;
     const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.barcode.includes(search);
     return matchCat && matchSearch && p.stock > 0;
   });
+
+  // Auto-add product when barcode matches exactly one product
+  useEffect(() => {
+    if (!search) return;
+    const exactMatch = products.find(p => p.barcode === search && p.stock > 0);
+    if (exactMatch) {
+      addToCart(exactMatch.id);
+      setSearch("");
+    }
+  }, [search]);
 
   const addToCart = (productId: string) => {
     const product = products.find(p => p.id === productId);
@@ -46,14 +103,16 @@ export default function POS() {
   const checkout = () => {
     if (cart.length === 0) return;
     const now = new Date();
-    addSale({
+    const sale = {
       id: genId(),
       items: cart,
       total,
       clientName: clientName || "زبون",
       date: now.toISOString().split("T")[0],
       time: now.toTimeString().slice(0, 5),
-    });
+    };
+    addSale(sale);
+    printReceipt(sale, shopInfo);
     setCart([]);
     setClientName("");
     toast.success("تمت عملية البيع بنجاح");
@@ -63,12 +122,12 @@ export default function POS() {
     <div>
       <h1 className="text-2xl font-semibold tracking-tight mb-6">نقطة البيع</h1>
 
-      <div className="flex gap-6">
+      <div className="flex gap-6 flex-col lg:flex-row">
         {/* Products */}
         <div className="flex-1">
           <div className="relative mb-4 max-w-sm">
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input className="pr-10" placeholder="بحث بالاسم أو الباركود..." value={search} onChange={e => setSearch(e.target.value)} />
+            <Input ref={searchRef} className="pr-10" placeholder="بحث بالاسم أو مسح الباركود..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
 
           <div className="flex flex-wrap gap-2 mb-4">
@@ -101,13 +160,13 @@ export default function POS() {
               </button>
             ))}
             {filtered.length === 0 && (
-              <p className="col-span-full text-center py-8 text-muted-foreground">لا توجد منتجات في هذه الفئة</p>
+              <p className="col-span-full text-center py-8 text-muted-foreground">لا توجد منتجات</p>
             )}
           </div>
         </div>
 
         {/* Cart */}
-        <div className="w-80 shrink-0">
+        <div className="w-full lg:w-80 shrink-0">
           <div className="shadow-card rounded-xl bg-card sticky top-6">
             <div className="p-4 border-b">
               <h2 className="font-semibold flex items-center gap-2">
@@ -150,7 +209,7 @@ export default function POS() {
                   <span className="tabular-nums">{total.toLocaleString()} DZ</span>
                 </div>
                 <Button className="w-full" onClick={checkout} disabled={cart.length === 0}>
-                  <ShoppingCart className="w-4 h-4 ml-2" /> تأكيد البيع
+                  <Printer className="w-4 h-4 ml-2" /> تأكيد البيع وطباعة القسيمة
                 </Button>
               </div>
             </div>

@@ -37,6 +37,7 @@ const App = () => (
             <Route path="/returns" element={<Returns />} />
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/stock" element={<Stock />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
