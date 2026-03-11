@@ -143,6 +143,7 @@ export function useStore() {
     repairs: globalRepairs,
     flashServices: globalFlashServices,
     returns: globalReturns,
+    shopInfo: globalShopInfo,
 
     addProduct: (p: Product) => { globalProducts = [...globalProducts, p]; notify(); },
     updateProduct: (p: Product) => { globalProducts = globalProducts.map(x => x.id === p.id ? p : x); notify(); },
@@ -163,6 +164,7 @@ export function useStore() {
     updateRepair: (r: Repair) => { globalRepairs = globalRepairs.map(x => x.id === r.id ? r : x); notify(); },
     addFlashService: (f: FlashService) => { globalFlashServices = [...globalFlashServices, f]; notify(); },
     addReturn: (r: ReturnRecord) => { globalReturns = [...globalReturns, r]; notify(); },
+    updateShopInfo: (info: ShopInfo) => { globalShopInfo = { ...info }; notify(); },
 
     restockProduct: (id: string, qty: number) => {
       globalProducts = globalProducts.map(p => p.id === id ? { ...p, stock: p.stock + qty } : p);
