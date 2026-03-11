@@ -14,6 +14,7 @@ import Flash from "@/pages/Flash";
 import Returns from "@/pages/Returns";
 import Invoices from "@/pages/Invoices";
 import Stock from "@/pages/Stock";
+import Settings from "@/pages/Settings";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/returns" element={<Returns />} />
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/stock" element={<Stock />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

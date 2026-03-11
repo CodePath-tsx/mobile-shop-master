@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, ShoppingCart, Package, TrendingUp,
-  Wrench, Settings, Zap, RotateCcw, FileText, Boxes
+  Wrench, Settings, Zap, RotateCcw, FileText, Boxes, SlidersHorizontal
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { title: "المرتجعات", url: "/returns", icon: RotateCcw },
   { title: "الفواتير", url: "/invoices", icon: FileText },
   { title: "المخزون", url: "/stock", icon: Boxes },
+  { title: "الإعدادات", url: "/settings", icon: SlidersHorizontal },
 ];
 
 export function AppSidebar() {
