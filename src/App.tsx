@@ -14,6 +14,7 @@ import Flash from "@/pages/Flash";
 import Returns from "@/pages/Returns";
 import Invoices from "@/pages/Invoices";
 import Stock from "@/pages/Stock";
+import Settings from "@/pages/Settings";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
