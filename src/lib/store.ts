@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 // Types
 export interface Product {
@@ -112,29 +112,91 @@ export const CATEGORIES = [
 // Generate ID
 export const genId = () => Math.random().toString(36).slice(2, 10);
 
-// Simple global store using a hook pattern
-let globalProducts: Product[] = [];
-let globalSales: Sale[] = [];
-let globalSpareParts: SparePart[] = [];
-let globalRepairs: Repair[] = [];
-let globalFlashServices: FlashService[] = [];
-let globalReturns: ReturnRecord[] = [];
-let globalShopInfo: ShopInfo = { name: "", address: "", phone: "", nrc: "", nif: "" };
+// Generate barcode (EAN-13 format)
+export function generateBarcode(): string {
+  const prefix = "200"; // Internal use prefix
+  let code = prefix;
+  for (let i = 0; i < 9; i++) code += Math.floor(Math.random() * 10);
+  // Calculate check digit
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    sum += parseInt(code[i]) * (i % 2 === 0 ? 1 : 3);
+  }
+  const check = (10 - (sum % 10)) % 10;
+  return code + check;
+}
+
+// LocalStorage persistence
+const STORAGE_KEY = "mobile_shop_data";
+
+interface StoreData {
+  products: Product[];
+  sales: Sale[];
+  spareParts: SparePart[];
+  repairs: Repair[];
+  flashServices: FlashService[];
+  returns: ReturnRecord[];
+  shopInfo: ShopInfo;
+}
+
+function loadFromStorage(): StoreData {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {
+    products: [],
+    sales: [],
+    spareParts: [],
+    repairs: [],
+    flashServices: [],
+    returns: [],
+    shopInfo: { name: "", address: "", phone: "", nrc: "", nif: "" },
+  };
+}
+
+function saveToStorage(data: StoreData) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {}
+}
+
+// Initialize from localStorage
+const initial = loadFromStorage();
+let globalProducts: Product[] = initial.products;
+let globalSales: Sale[] = initial.sales;
+let globalSpareParts: SparePart[] = initial.spareParts;
+let globalRepairs: Repair[] = initial.repairs;
+let globalFlashServices: FlashService[] = initial.flashServices;
+let globalReturns: ReturnRecord[] = initial.returns;
+let globalShopInfo: ShopInfo = initial.shopInfo;
 let listeners: (() => void)[] = [];
 
+function persist() {
+  saveToStorage({
+    products: globalProducts,
+    sales: globalSales,
+    spareParts: globalSpareParts,
+    repairs: globalRepairs,
+    flashServices: globalFlashServices,
+    returns: globalReturns,
+    shopInfo: globalShopInfo,
+  });
+}
+
 function notify() {
+  persist();
   listeners.forEach(l => l());
 }
 
 export function useStore() {
   const [, setTick] = useState(0);
-
   const rerender = useCallback(() => setTick(t => t + 1), []);
 
-  useState(() => {
+  useEffect(() => {
     listeners.push(rerender);
     return () => { listeners = listeners.filter(l => l !== rerender); };
-  });
+  }, [rerender]);
 
   return {
     products: globalProducts,
@@ -160,9 +222,12 @@ export function useStore() {
     },
 
     addSparePart: (sp: SparePart) => { globalSpareParts = [...globalSpareParts, sp]; notify(); },
+    updateSparePart: (sp: SparePart) => { globalSpareParts = globalSpareParts.map(x => x.id === sp.id ? sp : x); notify(); },
+    deleteSparePart: (id: string) => { globalSpareParts = globalSpareParts.filter(x => x.id !== id); notify(); },
     addRepair: (r: Repair) => { globalRepairs = [...globalRepairs, r]; notify(); },
     updateRepair: (r: Repair) => { globalRepairs = globalRepairs.map(x => x.id === r.id ? r : x); notify(); },
     addFlashService: (f: FlashService) => { globalFlashServices = [...globalFlashServices, f]; notify(); },
+    updateFlashService: (f: FlashService) => { globalFlashServices = globalFlashServices.map(x => x.id === f.id ? f : x); notify(); },
     addReturn: (r: ReturnRecord) => { globalReturns = [...globalReturns, r]; notify(); },
     updateShopInfo: (info: ShopInfo) => { globalShopInfo = { ...info }; notify(); },
 
