@@ -99,8 +99,10 @@ export interface ShopInfo {
   name: string;
   address: string;
   phone: string;
+  email: string;
   nrc: string;
   nif: string;
+  logo: string; // base64 data URL
 }
 
 // Categories
@@ -151,7 +153,7 @@ function loadFromStorage(): StoreData {
     repairs: [],
     flashServices: [],
     returns: [],
-    shopInfo: { name: "", address: "", phone: "", nrc: "", nif: "" },
+    shopInfo: { name: "", address: "", phone: "", email: "", nrc: "", nif: "", logo: "" },
   };
 }
 
