@@ -1,5 +1,6 @@
 import type { Sale, ShopInfo } from "./store";
 
+// === Thermal receipt (80mm) — shop NAME only ===
 export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
   const w = window.open("", "_blank");
   if (!w) return;
@@ -26,20 +27,8 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
         font-size: 20px;
         font-weight: 900;
         letter-spacing: 1px;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
         text-transform: uppercase;
-      }
-      .header .shop-detail {
-        font-size: 11px;
-        color: #444;
-        line-height: 1.6;
-      }
-      .header .legal {
-        font-size: 10px;
-        color: #666;
-        margin-top: 4px;
-        border-top: 1px dashed #ccc;
-        padding-top: 4px;
       }
       .meta {
         display: flex;
@@ -55,7 +44,6 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
         margin: 8px 0;
         font-size: 12px;
       }
-      .client-box strong { color: #000; }
       table {
         width: 100%;
         border-collapse: collapse;
@@ -76,13 +64,6 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
         text-align: right;
       }
       tbody tr:nth-child(even) { background: #fafafa; }
-      .subtotal-row {
-        display: flex;
-        justify-content: space-between;
-        font-size: 12px;
-        padding: 3px 0;
-        color: #555;
-      }
       .total-box {
         background: #1a1a1a;
         color: #fff;
@@ -92,7 +73,6 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
         margin: 10px 0;
         font-size: 18px;
         font-weight: 900;
-        letter-spacing: 0.5px;
       }
       .total-box small {
         display: block;
@@ -100,6 +80,14 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
         font-weight: 400;
         opacity: 0.7;
         margin-bottom: 2px;
+      }
+      .barcode-area {
+        text-align: center;
+        margin: 8px 0;
+        font-family: monospace;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: #666;
       }
       .footer {
         text-align: center;
@@ -116,27 +104,10 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
         font-size: 9px;
         color: #999;
       }
-      .barcode-area {
-        text-align: center;
-        margin: 8px 0;
-        font-family: monospace;
-        font-size: 11px;
-        letter-spacing: 3px;
-        color: #666;
-      }
     </style></head><body>
     
     <div class="header">
       <div class="shop-name">${shopInfo.name || "محل الهواتف"}</div>
-      ${shopInfo.address ? `<div class="shop-detail">📍 ${shopInfo.address}</div>` : ""}
-      ${shopInfo.phone ? `<div class="shop-detail">📞 ${shopInfo.phone}</div>` : ""}
-      ${(shopInfo.nrc || shopInfo.nif) ? `
-        <div class="legal">
-          ${shopInfo.nrc ? `سجل تجاري: ${shopInfo.nrc}` : ""}
-          ${shopInfo.nrc && shopInfo.nif ? " | " : ""}
-          ${shopInfo.nif ? `رقم جبائي: ${shopInfo.nif}` : ""}
-        </div>
-      ` : ""}
     </div>
 
     <div class="meta"><span>رقم: <strong>${sale.id}</strong></span><span>${sale.date}</span></div>
@@ -159,8 +130,6 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
       `).join("")}</tbody>
     </table>
 
-    <div class="subtotal-row"><span>عدد المنتجات</span><span>${sale.items.reduce((s, i) => s + i.quantity, 0)}</span></div>
-
     <div class="total-box">
       <small>الإجمالي</small>
       ${sale.total.toLocaleString()} DZ
@@ -179,9 +148,15 @@ export function printReceipt(sale: Sale, shopInfo: ShopInfo) {
   setTimeout(() => w.print(), 300);
 }
 
+// === Professional A4 Invoice — full info + logo ===
 export function printInvoiceA4(sale: Sale, shopInfo: ShopInfo) {
   const w = window.open("", "_blank");
   if (!w) return;
+
+  const logoHtml = shopInfo.logo
+    ? `<img src="${shopInfo.logo}" alt="logo" style="max-height:70px;max-width:160px;object-fit:contain;" />`
+    : "";
+
   w.document.write(`
     <html dir="rtl"><head><title>فاتورة ${sale.id}</title>
     <style>
@@ -203,6 +178,7 @@ export function printInvoiceA4(sale: Sale, shopInfo: ShopInfo) {
         border-bottom: 3px solid #1a1a1a;
         margin-bottom: 20px;
       }
+      .shop-info { display: flex; align-items: flex-start; gap: 16px; }
       .shop-info .shop-name {
         font-size: 26px;
         font-weight: 900;
@@ -215,6 +191,7 @@ export function printInvoiceA4(sale: Sale, shopInfo: ShopInfo) {
         padding: 12px 20px;
         border-radius: 8px;
         text-align: center;
+        flex-shrink: 0;
       }
       .invoice-badge .label { font-size: 11px; opacity: 0.7; }
       .invoice-badge .num { font-size: 18px; font-weight: 900; }
@@ -284,11 +261,15 @@ export function printInvoiceA4(sale: Sale, shopInfo: ShopInfo) {
     
     <div class="invoice-header">
       <div class="shop-info">
-        <div class="shop-name">${shopInfo.name || "فاتورة بيع"}</div>
-        ${shopInfo.address ? `<p>📍 ${shopInfo.address}</p>` : ""}
-        ${shopInfo.phone ? `<p>📞 ${shopInfo.phone}</p>` : ""}
-        ${shopInfo.nrc ? `<p>سجل تجاري: ${shopInfo.nrc}</p>` : ""}
-        ${shopInfo.nif ? `<p>رقم جبائي: ${shopInfo.nif}</p>` : ""}
+        ${logoHtml ? `<div>${logoHtml}</div>` : ""}
+        <div>
+          <div class="shop-name">${shopInfo.name || "فاتورة بيع"}</div>
+          ${shopInfo.address ? `<p>📍 ${shopInfo.address}</p>` : ""}
+          ${shopInfo.phone ? `<p>📞 ${shopInfo.phone}</p>` : ""}
+          ${shopInfo.email ? `<p>✉️ ${shopInfo.email}</p>` : ""}
+          ${shopInfo.nrc ? `<p>سجل تجاري: ${shopInfo.nrc}</p>` : ""}
+          ${shopInfo.nif ? `<p>رقم جبائي: ${shopInfo.nif}</p>` : ""}
+        </div>
       </div>
       <div class="invoice-badge">
         <div class="label">فاتورة رقم</div>
@@ -330,6 +311,8 @@ export function printInvoiceA4(sale: Sale, shopInfo: ShopInfo) {
 
     <div class="footer-invoice">
       شكراً لتعاملكم معنا — ${shopInfo.name || ""}
+      ${shopInfo.phone ? ` | 📞 ${shopInfo.phone}` : ""}
+      ${shopInfo.email ? ` | ✉️ ${shopInfo.email}` : ""}
     </div>
     
     </body></html>

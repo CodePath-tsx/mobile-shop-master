@@ -153,7 +153,7 @@ function loadFromStorage(): StoreData {
     repairs: [],
     flashServices: [],
     returns: [],
-    shopInfo: { name: "", address: "", phone: "", nrc: "", nif: "" },
+    shopInfo: { name: "", address: "", phone: "", email: "", nrc: "", nif: "", logo: "" },
   };
 }
 
