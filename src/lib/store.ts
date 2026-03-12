@@ -99,8 +99,10 @@ export interface ShopInfo {
   name: string;
   address: string;
   phone: string;
+  email: string;
   nrc: string;
   nif: string;
+  logo: string; // base64 data URL
 }
 
 // Categories
