@@ -1,0 +1,56 @@
+{
+  "name": "mobile-shop-manager",
+  "version": "1.0.0",
+  "description": "برنامج إدارة محل الهواتف - نقطة بيع، مخزون، فواتير، إصلاحات",
+  "main": "main.js",
+  "author": "اسمك هنا",
+  "license": "MIT",
+  "build": {
+    "appId": "com.mobileshop.manager",
+    "productName": "Mobile Shop Manager",
+    "directories": {
+      "output": "../release"
+    },
+    "files": [
+      "**/*",
+      "../dist/**/*"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "icons/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "icons/icon.ico",
+      "uninstallerIcon": "icons/icon.ico",
+      "installerHeaderIcon": "icons/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mobile Shop Manager",
+      "installerLanguages": ["ar", "en"],
+      "language": 1025
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "icons/icon.icns"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "icons/icon.png"
+    }
+  },
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
