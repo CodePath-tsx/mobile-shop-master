@@ -237,5 +237,35 @@ export function useStore() {
       globalProducts = globalProducts.map(p => p.id === id ? { ...p, stock: p.stock + qty } : p);
       notify();
     },
+
+    bulkImport: (data: {
+      products?: Product[];
+      spareParts?: SparePart[];
+      repairs?: Repair[];
+      flashServices?: FlashService[];
+      returns?: ReturnRecord[];
+    }) => {
+      if (data.products?.length) globalProducts = [...globalProducts, ...data.products];
+      if (data.spareParts?.length) globalSpareParts = [...globalSpareParts, ...data.spareParts];
+      if (data.repairs?.length) globalRepairs = [...globalRepairs, ...data.repairs];
+      if (data.flashServices?.length) globalFlashServices = [...globalFlashServices, ...data.flashServices];
+      if (data.returns?.length) globalReturns = [...globalReturns, ...data.returns];
+      notify();
+    },
   };
+}
+
+export function isFirstLaunch(): boolean {
+  return !localStorage.getItem(STORAGE_KEY);
+}
+
+export function markSetupDone() {
+  if (!localStorage.getItem(STORAGE_KEY)) {
+    // Save empty initial data to mark as setup complete
+    saveToStorage({
+      products: [], sales: [], spareParts: [], repairs: [],
+      flashServices: [], returns: [],
+      shopInfo: { name: "", address: "", phone: "", email: "", nrc: "", nif: "", logo: "" },
+    });
+  }
 }
